@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kerb — Read the street.</title>
+  <meta name="description" content="A network for women who move through cities. Routes, not rescues.">
+  <meta property="og:title" content="Kerb — Read the street.">
+  <meta property="og:description" content="A network for women who move through cities. Routes, not rescues.">
+  <meta name="theme-color" content="#E63322">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bone: #F4EFE6;
+      --bone-2: #E8E2D4;
+      --bone-3: #DDD6C5;
+      --ink: #0E0E0E;
+      --ink-2: #1A1A1A;
+      --red: #E63322;
+      --red-deep: #C42818;
+      --yellow: #F4D03F;
+      --rule: rgba(14, 14, 14, 0.12);
+      --rule-light: rgba(244, 239, 230, 0.16);
+      --muted: rgba(14, 14, 14, 0.6);
+      --muted-light: rgba(244, 239, 230, 0.65);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bone);
+      color: var(--ink);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .display {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-variation-settings: "opsz" 96;
+      letter-spacing: -0.03em;
+      line-height: 0.92;
+    }
+
+    /* The kerb stripe — recurring motif */
+    .stripe {
+      height: 6px; background: var(--yellow);
+      width: 100%;
+    }
+    .stripe.thin { height: 3px; }
+    .stripe.red { background: var(--red); }
+    .stripe.ink { background: var(--ink); }
+
+    /* ===== NAV ===== */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(244, 239, 230, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 2px solid var(--ink);
+    }
+    .nav-inner {
+      max-width: 1320px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.6rem;
+    }
+    .nav-logo {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800; font-size: 1.5rem;
+      letter-spacing: -0.04em;
+      color: var(--ink); text-decoration: none;
+    }
+    .nav-logo .dot { color: var(--red); }
+    .nav-links { display: flex; gap: 2rem; align-items: center; }
+    .nav-links a {
+      color: var(--ink); text-decoration: none;
+      font-size: 0.92rem; font-weight: 500;
+      transition: color 0.18s;
+    }
+    .nav-links a:hover { color: var(--red); }
+    .nav-cta {
+      color: var(--bone) !important; background: var(--ink);
+      padding: 0.6rem 1.2rem;
+      font-weight: 600 !important;
+      transition: all 0.18s;
+      border: 2px solid var(--ink);
+    }
+    .nav-cta:hover { background: var(--red) !important; border-color: var(--red); color: var(--bone) !important; }
+
+    .mobile-toggle {
+      display: none; background: none; border: none;
+      cursor: pointer; flex-direction: column; gap: 5px; padding: 5px;
+    }
+    .mobile-toggle span {
+      display: block; width: 22px; height: 2px;
+      background: var(--ink); transition: 0.2s;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 7rem 1.6rem 0;
+      position: relative;
+      background: var(--bone);
+    }
+    .hero-meta {
+      max-width: 1320px; margin: 0 auto; width: 100%;
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 1rem;
+      font-size: 0.82rem; color: var(--muted);
+      font-weight: 500;
+    }
+    .hero-meta .live {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .hero-meta .live::before {
+      content: ''; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--red); box-shadow: 0 0 10px var(--red);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .hero-content {
+      max-width: 1320px; margin: 0 auto; width: 100%;
+      flex: 1; display: flex; flex-direction: column; justify-content: center;
+      padding: 3rem 0;
+    }
+    .hero-wordmark {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-variation-settings: "opsz" 96;
+      font-weight: 800;
+      font-size: clamp(6rem, 22vw, 22rem);
+      line-height: 0.85;
+      letter-spacing: -0.06em;
+      color: var(--ink);
+    }
+    .hero-wordmark .dot { color: var(--red); }
+    .hero-tag {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.4rem, 3.5vw, 2.6rem);
+      line-height: 1.1; letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-top: 1.5rem; max-width: 700px;
+    }
+    .hero-tag em { font-style: normal; color: var(--red); }
+    .hero-strap {
+      max-width: 540px; margin-top: 2rem;
+      font-size: 1.1rem; color: var(--muted);
+      line-height: 1.55;
+    }
+    .hero-strap strong { color: var(--ink); font-weight: 600; }
+
+    .hero-actions {
+      display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap;
+      margin-top: 2.5rem; padding-bottom: 4rem;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      padding: 1rem 1.6rem;
+      text-decoration: none;
+      font-weight: 600; font-size: 0.98rem;
+      transition: all 0.18s;
+      border: 2px solid var(--ink);
+    }
+    .btn-ink {
+      background: var(--ink); color: var(--bone);
+    }
+    .btn-ink:hover {
+      background: var(--red); border-color: var(--red);
+    }
+    .btn-ghost {
+      background: transparent; color: var(--ink);
+    }
+    .btn-ghost:hover { background: var(--ink); color: var(--bone); }
+    .btn .arrow { transition: transform 0.2s; }
+    .btn:hover .arrow { transform: translateX(4px); }
+
+    /* ===== TICKER (poster-style, not techy) ===== */
+    .ticker-wrap {
+      background: var(--ink); color: var(--bone);
+      overflow: hidden;
+      border-top: 6px solid var(--yellow);
+      border-bottom: 6px solid var(--yellow);
+    }
+    .ticker {
+      padding: 1.6rem 0;
+      overflow: hidden;
+    }
+    .ticker-track {
+      display: flex; gap: 3rem;
+      animation: ticker 42s linear infinite;
+      white-space: nowrap;
+      width: max-content;
+    }
+    .ticker-item {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 700; font-size: 1.8rem;
+      letter-spacing: -0.02em;
+      display: inline-flex; align-items: center; gap: 1.4rem;
+    }
+    .ticker-item.red { color: var(--red); }
+    .ticker-item::after {
+      content: '×'; color: var(--yellow); opacity: 0.85;
+      font-size: 1.4rem; font-weight: 400;
+    }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* ===== SECTIONS ===== */
+    section { padding: 6rem 1.6rem; position: relative; }
+    .container { max-width: 1320px; margin: 0 auto; }
+
+    /* ===== MOMENTS — across your day ===== */
+    .moments {
+      background: var(--bone);
+      padding: 7rem 1.6rem 6rem;
+      border-bottom: 2px solid var(--ink);
+    }
+    .moments-head {
+      max-width: 1100px; margin-bottom: 3rem;
+    }
+    .moments-label {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800; font-size: 1rem;
+      letter-spacing: 0.02em;
+      color: var(--red);
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      margin-bottom: 1.4rem;
+    }
+    .moments-label::before {
+      content: ''; width: 28px; height: 4px;
+      background: var(--red);
+    }
+    .moments h2 {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.4rem, 6vw, 4.6rem);
+      line-height: 0.95; letter-spacing: -0.04em;
+      color: var(--ink);
+    }
+    .moments h2 em { font-style: normal; color: var(--red); }
+    .moments-lede {
+      font-size: 1.15rem; color: var(--muted); line-height: 1.6;
+      max-width: 760px; margin-top: 1.5rem;
+    }
+    .moments-lede strong { color: var(--ink); font-weight: 600; }
+
+    /* Day arc — visual time strip */
+    .day-strip {
+      display: flex; align-items: center; gap: 0.6rem;
+      margin: 1.5rem 0 2.5rem;
+      flex-wrap: wrap;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 700; font-size: 0.78rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--muted);
+    }
+    .day-strip .pellet {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.35rem 0.75rem;
+      background: var(--bone-2);
+      border: 1.5px solid var(--ink);
+      border-radius: 100px;
+      color: var(--ink);
+    }
+    .day-strip .pellet .pip {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--yellow);
+    }
+    .day-strip .pellet:nth-child(1) .pip { background: var(--yellow); }
+    .day-strip .pellet:nth-child(2) .pip { background: #F0A93E; } /* warm midday */
+    .day-strip .pellet:nth-child(3) .pip { background: var(--red); }
+    .day-strip .pellet:nth-child(4) .pip { background: var(--ink); border: 1px solid var(--red); }
+    .day-strip .arr { color: var(--muted-light); font-size: 0.9rem; }
+
+    /* Moments grid */
+    .moments-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1.2rem;
+      margin-bottom: 2.5rem;
+    }
+    .moment-card {
+      background: var(--bone-2);
+      border: 2px solid var(--ink);
+      padding: 1.9rem 1.5rem 2rem;
+      display: flex; flex-direction: column;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .moment-card:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 6px 6px 0 var(--red);
+    }
+    .moment-card.night {
+      background: var(--ink); color: var(--bone);
+    }
+    .moment-card.night .moment-time { color: var(--yellow); }
+    .moment-card.night .moment-tag { color: var(--bone); }
+    .moment-card.night h3 { color: var(--bone); }
+    .moment-card.night p { color: rgba(244,239,230,0.78); }
+    .moment-card.night:hover { box-shadow: 6px 6px 0 var(--yellow); }
+    .moment-time {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800;
+      font-size: 2.4rem; letter-spacing: -0.04em;
+      color: var(--red); line-height: 1;
+      margin-bottom: 0.4rem;
+    }
+    .moment-tag {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 700; font-size: 0.7rem;
+      color: var(--ink); letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+    }
+    .moment-card h3 {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 700; font-size: 1.25rem;
+      letter-spacing: -0.02em; line-height: 1.15;
+      color: var(--ink); margin-bottom: 0.75rem;
+    }
+    .moment-card p {
+      font-size: 0.93rem; color: var(--muted); line-height: 1.55;
+    }
+    .moment-card .moment-benefit {
+      margin-top: auto;
+      padding-top: 1rem;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 700; font-size: 0.78rem;
+      color: var(--red);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-top: 1px solid rgba(14,14,14,0.1);
+    }
+    .moment-card.night .moment-benefit {
+      color: var(--yellow);
+      border-top-color: rgba(244,239,230,0.15);
+    }
+
+    /* All-day strip — sign-off */
+    .moments-strip {
+      background: var(--red); color: var(--bone);
+      padding: 1.6rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem;
+      border-top: 6px solid var(--yellow);
+    }
+    .moments-strip-l {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 700; font-size: 1.1rem;
+      letter-spacing: -0.015em; line-height: 1.3;
+    }
+    .moments-strip-l strong { color: var(--yellow); }
+    .moments-strip-r {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 700; font-size: 0.8rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    /* ===== STANCE ===== */
+    .stance { background: var(--bone); }
+    .stance-head {
+      max-width: 1100px;
+      margin-bottom: 3.5rem;
+    }
+    .chapter {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800; font-size: 1rem;
+      letter-spacing: 0.02em;
+      color: var(--red);
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      margin-bottom: 1.5rem;
+    }
+    .chapter::before {
+      content: ''; width: 28px; height: 4px;
+      background: var(--red);
+    }
+    .stance h2 {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.2rem, 5.5vw, 4.2rem);
+      line-height: 0.95; letter-spacing: -0.035em;
+      color: var(--ink);
+    }
+    .stance h2 em { font-style: normal; color: var(--red); }
+
+    .stance-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border-top: 2px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+    }
+    .stance-col {
+      padding: 2.5rem 2.2rem 3rem;
+    }
+    .stance-col + .stance-col {
+      border-left: 2px solid var(--ink);
+    }
+    .stance-col.is { background: var(--ink); color: var(--bone); }
+    .stance-col h3 {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 700; font-size: 1.1rem;
+      letter-spacing: -0.01em;
+      margin-bottom: 2rem;
+      color: var(--ink);
+      display: inline-flex; align-items: center; gap: 0.6rem;
+    }
+    .stance-col h3::before {
+      content: ''; width: 14px; height: 14px;
+      background: var(--ink); border-radius: 50%;
+    }
+    .stance-col.is h3 { color: var(--bone); }
+    .stance-col.is h3::before {
+      background: var(--red); box-shadow: 0 0 12px var(--red);
+    }
+    .stance-list { list-style: none; }
+    .stance-list li {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 600;
+      font-size: clamp(1.4rem, 2.6vw, 2rem);
+      line-height: 1.15; letter-spacing: -0.02em;
+      padding: 1.1rem 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .stance-col.is .stance-list li { border-bottom-color: var(--rule-light); }
+    .stance-col.is .stance-list li strong { color: var(--yellow); font-weight: 700; }
+    .stance-col.not .stance-list li {
+      color: var(--muted);
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      text-decoration-color: var(--red);
+    }
+
+    /* ===== INTERFACE ===== */
+    .interface {
+      background: var(--bone-2);
+      border-bottom: 2px solid var(--ink);
+    }
+    .interface-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 5rem; align-items: center;
+    }
+    .interface-text h2 {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 4.6vw, 3.6rem);
+      line-height: 1; letter-spacing: -0.035em;
+      margin-bottom: 1.4rem; color: var(--ink);
+    }
+    .interface-text h2 em { font-style: normal; color: var(--red); }
+    .interface-text p {
+      font-size: 1.08rem; color: var(--muted);
+      line-height: 1.65; margin-bottom: 1rem;
+      max-width: 480px;
+    }
+    .interface-text p strong { color: var(--ink); font-weight: 600; }
+
+    /* ===== PHONE — softened, less HUD, more app ===== */
+    .device {
+      width: 100%; max-width: 360px; margin: 0 auto;
+      background: var(--ink);
+      border-radius: 36px;
+      padding: 1.5rem;
+      position: relative;
+      box-shadow: 0 30px 70px rgba(14, 14, 14, 0.18);
+      border: 2px solid var(--ink);
+    }
+    .device::before {
+      content: ''; position: absolute;
+      top: 14px; left: 50%; transform: translateX(-50%);
+      width: 100px; height: 6px; border-radius: 6px;
+      background: rgba(244, 239, 230, 0.15);
+    }
+    .device-screen {
+      background: var(--bone); border-radius: 22px;
+      padding: 1.8rem 1.4rem 1.4rem;
+      margin-top: 1.5rem;
+    }
+    .device-greet {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 700; font-size: 1.4rem;
+      color: var(--ink); letter-spacing: -0.02em;
+      margin-bottom: 0.2rem;
+    }
+    .device-sub {
+      font-size: 0.85rem; color: var(--muted);
+      margin-bottom: 1.4rem;
+    }
+    .device-route {
+      background: var(--bone-2); border-radius: 14px;
+      padding: 1.1rem 1.2rem; margin-bottom: 0.7rem;
+      border-left: 4px solid var(--red);
+    }
+    .device-route-label {
+      font-size: 0.75rem; color: var(--muted); font-weight: 600;
+      margin-bottom: 0.7rem; letter-spacing: 0.01em;
+    }
+    .device-route-from-to {
+      display: flex; align-items: center; gap: 0.7rem;
+      margin-bottom: 0.6rem;
+    }
+    .route-node {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--ink); flex-shrink: 0;
+    }
+    .route-node.live {
+      background: var(--red); box-shadow: 0 0 8px var(--red);
+    }
+    .route-line {
+      flex: 1; height: 2px;
+      background: var(--ink); opacity: 0.25; border-radius: 1px;
+    }
+    .device-route-text {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 1rem; color: var(--ink); font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .device-route-eta {
+      font-size: 0.78rem; color: var(--muted);
+      margin-top: 0.2rem; font-weight: 500;
+    }
+
+    .device-network {
+      background: var(--bone-2); border-radius: 14px;
+      padding: 1.1rem 1.2rem; margin-bottom: 0.7rem;
+    }
+    .device-network-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 0.7rem;
+    }
+    .device-network-label {
+      font-size: 0.75rem; color: var(--muted); font-weight: 600;
+    }
+    .device-network-count {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 1.4rem; font-weight: 800; color: var(--red);
+      letter-spacing: -0.02em;
+    }
+    .avatar-row {
+      display: flex; align-items: center;
+    }
+    .avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 2px solid var(--bone-2);
+      margin-right: -8px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 0.7rem; font-weight: 700;
+      color: var(--bone);
+    }
+    .avatar:nth-child(1) { background: var(--red); }
+    .avatar:nth-child(2) { background: var(--ink); }
+    .avatar:nth-child(3) { background: var(--red-deep); }
+    .avatar:nth-child(4) { background: var(--ink-2); }
+    .avatar.more { background: var(--bone); color: var(--ink); border: 1px solid var(--ink); font-size: 0.65rem; }
+
+    .device-cta {
+      background: var(--red); color: var(--bone);
+      padding: 0.9rem 1.1rem;
+      border-radius: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 700; font-size: 0.95rem;
+      letter-spacing: -0.01em;
+    }
+
+    /* ===== MANIFESTO ===== */
+    .manifesto {
+      background: var(--ink); color: var(--bone);
+      padding: 7rem 1.6rem;
+    }
+    .manifesto .chapter { color: var(--yellow); }
+    .manifesto .chapter::before { background: var(--yellow); }
+    .manifesto h2 {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.4rem, 6.5vw, 5.4rem);
+      line-height: 0.95; letter-spacing: -0.035em;
+      max-width: 1100px;
+      margin-bottom: 4rem;
+    }
+    .manifesto h2 em {
+      font-style: normal; color: var(--red);
+    }
+    .manifesto-list {
+      list-style: none;
+      border-top: 2px solid var(--rule-light);
+    }
+    .manifesto-list li {
+      display: grid; grid-template-columns: 80px 1fr;
+      gap: 2.5rem; padding: 2rem 0;
+      border-bottom: 1px solid var(--rule-light);
+      align-items: baseline;
+    }
+    .manifesto-list .num {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 1.5rem; font-weight: 800;
+      color: var(--red); letter-spacing: -0.02em;
+    }
+    .manifesto-list .principle {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 600;
+      font-size: clamp(1.4rem, 2.6vw, 2.1rem);
+      line-height: 1.2; letter-spacing: -0.02em;
+    }
+    .manifesto-list .principle strong { color: var(--yellow); font-weight: 800; }
+
+    /* ===== POSTER MOMENT ===== */
+    .poster {
+      background: var(--red); color: var(--bone);
+      padding: 6rem 1.6rem;
+      text-align: center;
+      position: relative; overflow: hidden;
+      border-top: 6px solid var(--yellow);
+      border-bottom: 6px solid var(--yellow);
+    }
+    .poster h2 {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800;
+      font-size: clamp(3rem, 14vw, 14rem);
+      line-height: 0.85; letter-spacing: -0.06em;
+      color: var(--bone);
+    }
+    .poster h2 .outline {
+      -webkit-text-stroke: 3px var(--bone);
+      color: transparent;
+    }
+    .poster .sig {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 700; font-size: 1rem;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      color: var(--yellow); margin-top: 2rem;
+    }
+
+    /* ===== NETWORK / how it works ===== */
+    .network {
+      background: var(--bone); padding: 7rem 1.6rem;
+    }
+    .network-head { max-width: 1100px; margin-bottom: 3.5rem; }
+    .network h2 {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      line-height: 0.95; letter-spacing: -0.035em;
+      color: var(--ink);
+    }
+    .network h2 em { font-style: normal; color: var(--red); }
+
+    .network-steps {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border-top: 2px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+    }
+    .net-step {
+      padding: 2.5rem 1.8rem 3rem;
+      border-right: 1px solid var(--ink);
+      position: relative;
+      transition: background 0.2s;
+    }
+    .net-step:last-child { border-right: none; }
+    .net-step:hover { background: var(--bone-2); }
+    .net-step .num {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800; font-size: 2.6rem;
+      color: var(--red); letter-spacing: -0.04em;
+      margin-bottom: 1rem; line-height: 1;
+    }
+    .net-step h3 {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 1.5rem; font-weight: 700;
+      letter-spacing: -0.02em; line-height: 1.1;
+      margin-bottom: 0.8rem; color: var(--ink);
+    }
+    .net-step p {
+      font-size: 0.95rem; color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ===== SAFETY ===== */
+    .safety {
+      background: var(--bone-2);
+      padding: 7rem 1.6rem;
+      border-top: 2px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+    }
+    .safety-head { max-width: 1100px; margin-bottom: 3.5rem; }
+    .safety h2 {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.2rem, 5.5vw, 4rem);
+      line-height: 0.95; letter-spacing: -0.035em;
+      color: var(--ink);
+    }
+    .safety h2 em { font-style: normal; color: var(--red); }
+    .safety-lede {
+      font-size: 1.1rem; color: var(--muted); line-height: 1.6;
+      max-width: 680px; margin-top: 1.4rem;
+    }
+    .safety-lede strong { color: var(--ink); font-weight: 600; }
+
+    /* Three layers grid */
+    .safety-layers {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem; margin-bottom: 5rem;
+    }
+    .layer-card {
+      background: var(--bone);
+      border: 2px solid var(--ink);
+      padding: 2rem 1.8rem 2.2rem;
+      display: flex; flex-direction: column;
+      transition: all 0.2s;
+    }
+    .layer-card:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 6px 6px 0 var(--red);
+    }
+    .layer-num {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800; font-size: 2.6rem;
+      color: var(--red); letter-spacing: -0.04em;
+      margin-bottom: 1rem; line-height: 1;
+    }
+    .layer-name {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 700; font-size: 0.78rem;
+      color: var(--ink); letter-spacing: 0.12em; text-transform: uppercase;
+      margin-bottom: 0.7rem;
+    }
+    .layer-title {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 700; font-size: 1.4rem;
+      color: var(--ink); letter-spacing: -0.02em;
+      line-height: 1.15; margin-bottom: 0.9rem;
+    }
+    .layer-card p {
+      font-size: 0.95rem; color: var(--muted); line-height: 1.6;
+    }
+
+    /* Escalation tiers */
+    .escalation-head { max-width: 720px; margin-bottom: 2.5rem; }
+    .escalation-head h3 {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800; font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+      letter-spacing: -0.03em; color: var(--ink);
+      margin-bottom: 0.8rem; line-height: 1;
+    }
+    .escalation-head h3 em { font-style: normal; color: var(--red); }
+    .escalation-head p {
+      font-size: 1rem; color: var(--muted); line-height: 1.55;
+    }
+
+    .tiers {
+      display: grid; grid-template-columns: 1fr auto 1fr auto 1fr;
+      gap: 1rem; align-items: stretch; margin-bottom: 5rem;
+    }
+    .tier {
+      background: var(--bone);
+      border: 2px solid var(--ink);
+      padding: 1.8rem 1.5rem;
+      display: flex; flex-direction: column;
+      position: relative;
+    }
+    .tier.urgent {
+      background: var(--ink); color: var(--bone);
+      box-shadow: 4px 4px 0 var(--red);
+    }
+    .tier-tap {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 700; font-size: 0.72rem;
+      color: var(--red); letter-spacing: 0.12em; text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+    .tier.urgent .tier-tap { color: var(--yellow); }
+    .tier-name {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 700; font-size: 1.2rem;
+      color: var(--ink); letter-spacing: -0.015em;
+      line-height: 1.15; margin-bottom: 1rem;
+    }
+    .tier.urgent .tier-name { color: var(--bone); }
+    .tier p {
+      font-size: 0.92rem; color: var(--muted); line-height: 1.55;
+      margin-top: auto;
+    }
+    .tier.urgent p { color: rgba(244,239,230,0.78); }
+    .tier-arrow {
+      align-self: center;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800; font-size: 1.6rem;
+      color: var(--red);
+    }
+
+    /* Honest limits — ink panel */
+    .honest-limits {
+      background: var(--ink); color: var(--bone);
+      padding: 3rem 2.5rem;
+      display: grid; grid-template-columns: 1fr 1.6fr;
+      gap: 3rem; align-items: start;
+      border: 2px solid var(--ink);
+    }
+    .honest-limits .chapter { color: var(--yellow); margin-bottom: 0.8rem; }
+    .honest-limits .chapter::before { background: var(--yellow); }
+    .limits-side h3 {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.4rem);
+      letter-spacing: -0.03em; line-height: 1; color: var(--bone);
+    }
+    .limits-side h3 em { font-style: normal; color: var(--red); }
+    .limits-list { list-style: none; }
+    .limits-list li {
+      padding: 1.1rem 0;
+      border-bottom: 1px solid rgba(244,239,230,0.15);
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 500; font-size: 1.1rem;
+      letter-spacing: -0.015em; line-height: 1.4;
+      display: flex; gap: 1rem; align-items: baseline;
+    }
+    .limits-list li:last-child { border-bottom: none; }
+    .limits-list li::before {
+      content: '×'; color: var(--red); font-weight: 800;
+      font-size: 1.4rem; flex-shrink: 0; line-height: 1;
+    }
+    .limits-list li strong { color: var(--yellow); font-weight: 700; }
+    .limits-closer {
+      grid-column: 1 / -1;
+      margin-top: 1.5rem; padding-top: 1.5rem;
+      border-top: 1px solid rgba(244,239,230,0.15);
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 600; font-style: italic;
+      font-size: 1.2rem; color: var(--bone);
+      line-height: 1.4; letter-spacing: -0.015em;
+    }
+    .limits-closer .red { color: var(--red); font-style: normal; }
+
+    /* ===== VOICES ===== */
+    .voices {
+      background: var(--bone-2);
+      padding: 7rem 1.6rem;
+      border-top: 2px solid var(--ink);
+      border-bottom: 2px solid var(--ink);
+    }
+    .voices-head { max-width: 1100px; margin-bottom: 3.5rem; }
+    .voices h2 {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 4.6vw, 3.4rem);
+      line-height: 0.98; letter-spacing: -0.035em;
+      color: var(--ink);
+    }
+    .voices h2 em { font-style: normal; color: var(--red); }
+
+    .voices-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    .voice-card {
+      background: var(--bone);
+      border: 2px solid var(--ink);
+      padding: 2rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      min-height: 280px;
+      transition: all 0.2s;
+    }
+    .voice-card:nth-child(2) { background: var(--ink); color: var(--bone); }
+    .voice-card:nth-child(2) blockquote { color: var(--bone); }
+    .voice-card:nth-child(2) blockquote::before { color: var(--yellow); }
+    .voice-card:nth-child(2) .meta { color: var(--muted-light); }
+    .voice-card:nth-child(2) .meta strong { color: var(--bone); }
+    .voice-card:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+    .voice-card:nth-child(2):hover {
+      box-shadow: 6px 6px 0 var(--red);
+    }
+    .voice-card blockquote {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 1.2rem; font-weight: 600;
+      line-height: 1.3; letter-spacing: -0.015em;
+      color: var(--ink); margin-bottom: 1.5rem;
+    }
+    .voice-card blockquote::before {
+      content: '"'; color: var(--red);
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 2rem; line-height: 0; vertical-align: -0.3em;
+      margin-right: 0.15rem;
+    }
+    .voice-card .meta {
+      font-size: 0.85rem; color: var(--muted);
+      font-weight: 500;
+    }
+    .voice-card .meta strong { color: var(--ink); font-weight: 700; }
+
+    /* ===== ABOUT ===== */
+    .about {
+      background: var(--bone); padding: 7rem 1.6rem;
+    }
+    .about-head { max-width: 1100px; margin-bottom: 3.5rem; }
+    .about h2 {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 4.6vw, 3.6rem);
+      line-height: 0.98; letter-spacing: -0.035em;
+      color: var(--ink);
+    }
+    .about h2 em { font-style: normal; color: var(--red); }
+
+    .about-inner {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+      align-items: start;
+    }
+    .about-statement {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 600;
+      font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+      line-height: 1.25; letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .about-statement em { font-style: normal; color: var(--red); }
+    .about-detail p {
+      font-size: 1rem; color: var(--muted);
+      line-height: 1.7; margin-bottom: 1.2rem;
+    }
+    .about-detail p strong { color: var(--ink); font-weight: 600; }
+    .about-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      margin-top: 2rem; border: 2px solid var(--ink);
+    }
+    .about-stat {
+      padding: 1.5rem 1.2rem;
+      border-right: 1px solid var(--ink);
+    }
+    .about-stat:last-child { border-right: none; }
+    .about-stat .num {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 2.4rem; font-weight: 800;
+      color: var(--red); letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .about-stat .label {
+      font-size: 0.78rem; margin-top: 0.4rem;
+      font-weight: 600; color: var(--ink);
+    }
+
+    /* ===== JOIN ===== */
+    .join {
+      background: var(--ink); color: var(--bone);
+      padding: 8rem 1.6rem;
+      position: relative; overflow: hidden;
+      border-top: 6px solid var(--yellow);
+    }
+    .join-inner {
+      max-width: 900px; margin: 0 auto;
+      text-align: center; position: relative; z-index: 2;
+    }
+    .join .chapter { color: var(--yellow); }
+    .join .chapter::before { background: var(--yellow); }
+    .join h2 {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.8rem, 9vw, 8rem);
+      line-height: 0.88; letter-spacing: -0.04em;
+      margin: 1.5rem 0 1rem;
+      color: var(--bone);
+    }
+    .join h2 .red { color: var(--red); }
+    .join-strap {
+      font-size: 1.1rem; color: var(--muted-light);
+      max-width: 540px; margin: 0 auto 2.5rem;
+    }
+    .join-form {
+      max-width: 540px; margin: 0 auto;
+      display: flex; gap: 0.6rem; flex-wrap: wrap;
+    }
+    .join-form input {
+      flex: 1; min-width: 240px;
+      padding: 1.1rem 1.3rem;
+      background: var(--bone); color: var(--ink);
+      border: 2px solid var(--bone);
+      font-family: 'Inter', sans-serif; font-size: 0.98rem;
+      outline: none;
+    }
+    .join-form input::placeholder { color: var(--muted); }
+    .join-form input:focus { border-color: var(--red); }
+    .join-form button {
+      padding: 1.1rem 1.8rem;
+      background: var(--red); color: var(--bone);
+      border: 2px solid var(--red); cursor: pointer;
+      font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700;
+      font-size: 1rem; letter-spacing: -0.01em;
+      transition: all 0.18s;
+    }
+    .join-form button:hover { background: var(--bone); color: var(--ink); border-color: var(--bone); }
+    .join-note {
+      margin-top: 1.2rem;
+      font-size: 0.82rem;
+      color: var(--muted-light); font-weight: 500;
+    }
+    .join-success {
+      display: none;
+      max-width: 540px; margin: 0 auto;
+      padding: 1.5rem; background: var(--bone); color: var(--ink);
+      border: 2px solid var(--yellow);
+      font-size: 1.05rem;
+    }
+    .join-success strong { color: var(--red); }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--bone); color: var(--muted);
+      padding: 4rem 1.6rem 2.5rem;
+      border-top: 2px solid var(--ink);
+    }
+    .foot-inner {
+      max-width: 1320px; margin: 0 auto;
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem;
+      padding-bottom: 3rem; border-bottom: 1px solid var(--rule);
+    }
+    .foot-brand h3 {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 800;
+      letter-spacing: -0.04em; line-height: 1;
+      color: var(--ink); margin-bottom: 1rem;
+    }
+    .foot-brand h3 .dot { color: var(--red); }
+    .foot-brand p {
+      max-width: 360px; font-size: 0.9rem; line-height: 1.6;
+    }
+    .foot-col h4 {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 0.95rem; font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 1rem;
+    }
+    .foot-col a {
+      display: block; color: var(--muted); text-decoration: none;
+      font-size: 0.92rem; padding: 0.3rem 0;
+      transition: color 0.18s;
+    }
+    .foot-col a:hover { color: var(--red); }
+    .foot-bottom {
+      max-width: 1320px; margin: 0 auto;
+      padding-top: 2rem;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+      font-size: 0.82rem; font-weight: 500; color: var(--muted);
+    }
+    .foot-bottom .sig {
+      color: var(--red); font-weight: 600;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 968px) {
+      .interface-grid { grid-template-columns: 1fr; }
+      .stance-grid { grid-template-columns: 1fr; }
+      .stance-col + .stance-col { border-left: none; border-top: 2px solid var(--ink); }
+      .network-steps { grid-template-columns: repeat(2, 1fr); }
+      .net-step { border-right: none; border-bottom: 1px solid var(--ink); }
+      .net-step:nth-child(odd) { border-right: 1px solid var(--ink); }
+      .net-step:nth-child(2n) { border-right: none; }
+      .net-step:nth-last-child(-n+2) { border-bottom: none; }
+      .voices-grid { grid-template-columns: 1fr; }
+      .about-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+      .foot-inner { grid-template-columns: 1fr 1fr; }
+      .safety-layers { grid-template-columns: 1fr; }
+      .tiers { grid-template-columns: 1fr; }
+      .tier-arrow { transform: rotate(90deg); justify-self: center; }
+      .honest-limits { grid-template-columns: 1fr; gap: 1.8rem; padding: 2.5rem 1.8rem; }
+      .moments-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .moments-grid { grid-template-columns: 1fr; }
+      .moments-strip { padding: 1.4rem 1.4rem; }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .nav-links.open {
+        display: flex; flex-direction: column; gap: 1.2rem;
+        position: absolute; top: 100%; left: 0; right: 0;
+        background: var(--bone); padding: 1.5rem;
+        border-bottom: 2px solid var(--ink);
+      }
+      .mobile-toggle { display: flex; }
+      section { padding: 4.5rem 1.5rem; }
+      .hero { padding: 6rem 1.5rem 0; }
+      .manifesto-list li { grid-template-columns: 50px 1fr; gap: 1rem; }
+      .about-stats { grid-template-columns: 1fr; }
+      .about-stat { border-right: none; border-bottom: 1px solid var(--ink); }
+      .about-stat:last-child { border-bottom: none; }
+    }
+    @media (max-width: 600px) {
+      .network-steps { grid-template-columns: 1fr; }
+      .net-step { border-right: none !important; border-bottom: 1px solid var(--ink); }
+      .net-step:last-child { border-bottom: none; }
+      .foot-inner { grid-template-columns: 1fr; }
+      .join-form { flex-direction: column; }
+      .join-form input { min-width: auto; }
+      .ticker-item { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">Kerb<span class="dot">.</span></a>
+      <div class="nav-links" id="navLinks">
+        <a href="#moments">Across your day</a>
+        <a href="#network">How it runs</a>
+        <a href="#safety">Safety</a>
+        <a href="#about">About</a>
+        <a href="#join" class="nav-cta">Get on Kerb</a>
+      </div>
+      <button class="mobile-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="hero-meta">
+      <span class="live">Live in London · 02:14</span>
+      <span>Kerb / V1.0 / 2026</span>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-wordmark">Kerb<span class="dot">.</span></div>
+      <div class="hero-tag">Read the street. <em>Move like you know it.</em></div>
+      <p class="hero-strap"><strong>Kerb is a network for women in cities — every hour, every leg.</strong> The morning commute. The midday meeting in a postcode you don't know. The evening walk from the station. The night bus home. Not a panic button. Not a buddy app. A live read of who else is on your route — and the small signals that turn a strange city into a known one.</p>
+      <div class="hero-actions">
+        <a href="#join" class="btn btn-ink">
+          Get on Kerb
+          <span class="arrow">→</span>
+        </a>
+        <a href="#manifesto" class="btn btn-ghost">
+          Read the manifesto
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TICKER -->
+  <div class="ticker-wrap">
+    <div class="ticker">
+      <div class="ticker-track">
+        <span class="ticker-item">07:30 · CENTRAL LINE EAST</span>
+        <span class="ticker-item red">PECKHAM → BRIXTON</span>
+        <span class="ticker-item">DALSTON → CANARY WHARF</span>
+        <span class="ticker-item red">N29 → CAMDEN</span>
+        <span class="ticker-item">13:00 · ELIZ LINE / RUSH</span>
+        <span class="ticker-item red">SHOREDITCH → BETHNAL GREEN</span>
+        <span class="ticker-item">EVENING / DUSK / DARK</span>
+        <span class="ticker-item red">KINGS X → HACKNEY DOWNS</span>
+        <span class="ticker-item">BUS / FOOT / TUBE / OVERGROUND</span>
+        <span class="ticker-item red">NIGHT TUBE · VICTORIA</span>
+        <span class="ticker-item">07:30 · CENTRAL LINE EAST</span>
+        <span class="ticker-item red">PECKHAM → BRIXTON</span>
+        <span class="ticker-item">DALSTON → CANARY WHARF</span>
+        <span class="ticker-item red">N29 → CAMDEN</span>
+        <span class="ticker-item">13:00 · ELIZ LINE / RUSH</span>
+        <span class="ticker-item red">SHOREDITCH → BETHNAL GREEN</span>
+        <span class="ticker-item">EVENING / DUSK / DARK</span>
+        <span class="ticker-item red">KINGS X → HACKNEY DOWNS</span>
+        <span class="ticker-item">BUS / FOOT / TUBE / OVERGROUND</span>
+        <span class="ticker-item red">NIGHT TUBE · VICTORIA</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOMENTS — across your day -->
+  <section class="moments" id="moments">
+    <div class="container">
+      <div class="moments-head">
+        <div class="moments-label">Across your day</div>
+        <h2>Kerb is not a late-night app.<br><em>It's an all-day layer.</em></h2>
+        <p class="moments-lede"><strong>Women move through cities at every hour.</strong> Kerb runs underneath every leg of every journey — the morning commute, the midday move, the evening out, the night home. Day or night, the read is the same.</p>
+
+        <div class="day-strip">
+          <span class="pellet"><span class="pip"></span>Morning</span>
+          <span class="arr">→</span>
+          <span class="pellet"><span class="pip"></span>Midday</span>
+          <span class="arr">→</span>
+          <span class="pellet"><span class="pip"></span>Evening</span>
+          <span class="arr">→</span>
+          <span class="pellet"><span class="pip"></span>Night</span>
+        </div>
+      </div>
+
+      <div class="moments-grid">
+
+        <!-- Morning -->
+        <div class="moment-card">
+          <div class="moment-time">07:30</div>
+          <div class="moment-tag">Morning commute</div>
+          <h3>Which carriage is calmer.</h3>
+          <p>The Northern line at rush hour has its own kind of crowded. Kerb shows which carriage other women on the network are heading for, where the platform pinch points are, and whether the bus is faster today.</p>
+          <div class="moment-benefit">Avoid the crush · Skip harassment hotspots</div>
+        </div>
+
+        <!-- Midday -->
+        <div class="moment-card">
+          <div class="moment-time">13:00</div>
+          <div class="moment-tag">Midday move</div>
+          <h3>An unfamiliar postcode.</h3>
+          <p>Across town for a meeting, a flat viewing, a doctor's appointment in a part of the city you don't know. Kerb reads the daytime route — density, exits, well-lit walks back if the meeting overruns.</p>
+          <div class="moment-benefit">Learn a strange street fast</div>
+        </div>
+
+        <!-- Evening -->
+        <div class="moment-card">
+          <div class="moment-time">19:15</div>
+          <div class="moment-tag">Evening out</div>
+          <h3>The walk from the station.</h3>
+          <p>Off the train at Peckham Rye, ten minutes to dinner. Kerb tells you who else is on the stretch, what the high street is like tonight, and which side of Rye Lane the network prefers right now.</p>
+          <div class="moment-benefit">Read the last mile · Before you walk it</div>
+        </div>
+
+        <!-- Night -->
+        <div class="moment-card night">
+          <div class="moment-time">01:18</div>
+          <div class="moment-tag">Night home</div>
+          <h3>The classic Kerb moment.</h3>
+          <p>Top deck of the N29. Three replies in thirty seconds. Route home read end-to-end. This is what most "safety apps" think they're for — Kerb just happens to also be useful at every other hour.</p>
+          <div class="moment-benefit">Get home with company · Not alone</div>
+        </div>
+
+      </div>
+
+      <div class="moments-strip">
+        <div class="moments-strip-l">Same protocol. <strong>Same network.</strong> Whether it's the morning bus or the last bus.</div>
+        <div class="moments-strip-r">Day or night · Kerb runs</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STANCE -->
+  <section class="stance" id="stance">
+    <div class="container">
+      <div class="stance-head">
+        <div class="chapter">Stance / 01</div>
+        <h2>We took a long look at the safety-app category. <em>We're doing the opposite.</em></h2>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="stance-grid">
+        <div class="stance-col not">
+          <h3>What Kerb is not</h3>
+          <ul class="stance-list">
+            <li>Another panic button</li>
+            <li>A guardian-angel buddy app</li>
+            <li>A wellness-pink reassurance loop</li>
+            <li>"Stay home, stay safe"</li>
+            <li>A surveillance pact dressed as care</li>
+          </ul>
+        </div>
+        <div class="stance-col is">
+          <h3>What Kerb is</h3>
+          <ul class="stance-list">
+            <li>A <strong>live read</strong> of who's on your route</li>
+            <li>A <strong>shared field guide</strong> to the city, every hour</li>
+            <li>A <strong>quiet ping</strong>, not a siren</li>
+            <li>"<strong>Go anywhere.</strong> Know more."</li>
+            <li><strong>Private</strong> by default. Yours by design.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERFACE -->
+  <section class="interface" id="interface">
+    <div class="container">
+      <div class="interface-grid">
+        <div class="interface-text">
+          <div class="chapter">Interface / 02</div>
+          <h2>Built for the way you <em>actually</em> move.</h2>
+          <p>You don't need an app that performs concern. You need information — a quiet, accurate read of who else is on your line tonight, what the platform looks like, where the cab queue is calmer.</p>
+          <p>Kerb is built like the city itself: dense, useful, opinionated. <strong>No friend requests. No profiles. No panic.</strong> Just the network, rendered in real time.</p>
+          <div class="hero-actions" style="margin-top: 2rem; padding-bottom: 0;">
+            <a href="#network" class="btn btn-ghost">How it runs <span class="arrow">→</span></a>
+          </div>
+        </div>
+
+        <div class="device">
+          <div class="device-screen">
+            <div class="device-greet">Hi, Maya.</div>
+            <div class="device-sub">Where are we going tonight?</div>
+
+            <div class="device-route">
+              <div class="device-route-label">Tonight's route</div>
+              <div class="device-route-from-to">
+                <div class="route-node live"></div>
+                <div class="route-line"></div>
+                <div class="route-node"></div>
+                <div class="route-line"></div>
+                <div class="route-node"></div>
+              </div>
+              <div class="device-route-text">Soho → Victoria → Brixton</div>
+              <div class="device-route-eta">23 min · 3 legs · Night tube ok</div>
+            </div>
+
+            <div class="device-network">
+              <div class="device-network-row">
+                <span class="device-network-label">Women on this segment</span>
+                <span class="device-network-count">+12</span>
+              </div>
+              <div class="avatar-row">
+                <div class="avatar">A</div>
+                <div class="avatar">M</div>
+                <div class="avatar">L</div>
+                <div class="avatar">K</div>
+                <div class="avatar more">+8</div>
+              </div>
+            </div>
+
+            <div class="device-cta">
+              <span>Send a quiet ping</span>
+              <span>→</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MANIFESTO -->
+  <section class="manifesto" id="manifesto">
+    <div class="container">
+      <div class="chapter">Manifesto / 03</div>
+      <h2>The city is not a thing to be <em>survived.</em> It's a thing to be <em>read.</em></h2>
+
+      <ul class="manifesto-list">
+        <li>
+          <span class="num">01</span>
+          <span class="principle">We don't tell women to <strong>shrink the route.</strong> We give them a better one.</span>
+        </li>
+        <li>
+          <span class="num">02</span>
+          <span class="principle">Information beats <strong>adrenaline.</strong> Every time.</span>
+        </li>
+        <li>
+          <span class="num">03</span>
+          <span class="principle">A network of <strong>knowing women</strong> beats a hundred lit-up apps.</span>
+        </li>
+        <li>
+          <span class="num">04</span>
+          <span class="principle">We don't <strong>store, sell, or stalk</strong> your location. Your data dies with the journey.</span>
+        </li>
+        <li>
+          <span class="num">05</span>
+          <span class="principle">Confidence is a kind of <strong>civic infrastructure.</strong> We're building it.</span>
+        </li>
+        <li>
+          <span class="num">06</span>
+          <span class="principle">The opposite of fear isn't safety. It's <strong>fluency.</strong></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- POSTER MOMENT -->
+  <section class="poster">
+    <div class="container">
+      <h2>
+        Routes,<br>
+        not <span class="outline">rescues.</span>
+      </h2>
+      <div class="sig">— Kerb, est. 2026</div>
+    </div>
+  </section>
+
+  <!-- NETWORK / how it works -->
+  <section class="network" id="network">
+    <div class="container">
+      <div class="network-head">
+        <div class="chapter">How it runs / 04</div>
+        <h2>Four moves. Then the <em>network</em> does the rest.</h2>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="network-steps">
+        <div class="net-step">
+          <div class="num">01</div>
+          <h3>Drop your route</h3>
+          <p>Where you are, where you're going. Walk, bus, tube, cab — every leg gets read.</p>
+        </div>
+        <div class="net-step">
+          <div class="num">02</div>
+          <h3>The network reads back</h3>
+          <p>Anonymised peers on your segment. Live count. No profiles, no DMs, no friending.</p>
+        </div>
+        <div class="net-step">
+          <div class="num">03</div>
+          <h3>Send a quiet ping</h3>
+          <p>One tap. A nearby woman gets a low-key prompt. She replies — or she doesn't. No drama.</p>
+        </div>
+        <div class="net-step">
+          <div class="num">04</div>
+          <h3>Arrive. Data dies.</h3>
+          <p>Trip ends, trace ends. Kerb is a moment, not a record. We keep nothing we don't need.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAFETY -->
+  <section class="safety" id="safety">
+    <div class="container">
+      <div class="safety-head">
+        <div class="chapter">Safety / 05</div>
+        <h2>How Kerb <em>actually</em> helps.</h2>
+        <p class="safety-lede"><strong>Kerb doesn't intervene in the worst moment</strong> — no app can. What Kerb does is make the worst moment less likely. Three layers, in plain English.</p>
+      </div>
+    </div>
+
+    <!-- Three layers grid -->
+    <div class="container">
+      <div class="safety-layers">
+        <div class="layer-card">
+          <div class="layer-num">01</div>
+          <div class="layer-name">Avoidance</div>
+          <div class="layer-title">Read the route before you commit.</div>
+          <p>You see tonight's actual conditions before you're on the street: density, last-known incidents, lighting, exits, transport status. You pick a different route — the harassment doesn't happen because you weren't there.</p>
+        </div>
+        <div class="layer-card">
+          <div class="layer-num">02</div>
+          <div class="layer-name">Deterrence</div>
+          <div class="layer-title">See the network on your segment.</div>
+          <p>Predators target isolation. Live presence of verified women within 200m — and your visibility to them — changes the geometry. The street isn't empty just because it feels empty.</p>
+        </div>
+        <div class="layer-card">
+          <div class="layer-num">03</div>
+          <div class="layer-name">Escalation</div>
+          <div class="layer-title">A short, fast path if anything turns.</div>
+          <p>Three tiers, one tap each. Quiet ping for ambient check-ins. Trusted contact for "tell my person I'm here." Full escalation for the moment things change.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Escalation tiers -->
+    <div class="container">
+      <div class="escalation-head">
+        <h3>The escalation <em>path.</em></h3>
+        <p>One tap. Two tap. Long press. Three tiers — designed so you never have to think about which one.</p>
+      </div>
+
+      <div class="tiers">
+        <div class="tier">
+          <div class="tier-tap">One tap</div>
+          <div class="tier-name">Tier 1 · Quiet ping</div>
+          <p>Anonymous. Goes to verified women on your segment. They reply with a one-line read of what they're seeing — or they don't. No drama, no profiles, no DMs.</p>
+        </div>
+        <div class="tier-arrow">→</div>
+        <div class="tier">
+          <div class="tier-tap">Two tap</div>
+          <div class="tier-name">Tier 2 · Trusted contact</div>
+          <p>Your nominated person gets your live route and ETA. If you don't arrive, they get a follow-up. You pick who. Kerb doesn't store who.</p>
+        </div>
+        <div class="tier-arrow">→</div>
+        <div class="tier urgent">
+          <div class="tier-tap">Long press</div>
+          <div class="tier-name">Tier 3 · Full escalation</div>
+          <p>Live location pings the nearest 5 verified members. Your trusted contact gets a call. A text goes to BTP's <strong>61016</strong> with your segment, vehicle, and carriage. All within 8 seconds.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Honest limits -->
+    <div class="container">
+      <div class="honest-limits">
+        <div class="limits-side">
+          <div class="chapter">Honest limits</div>
+          <h3>What Kerb won't <em>pretend.</em></h3>
+        </div>
+        <ul class="limits-list">
+          <li>Kerb won't stop a determined attacker. <strong>No app can.</strong></li>
+          <li>Kerb won't replace the police. <strong>Use 999 in an emergency.</strong></li>
+          <li>Kerb won't fix misogyny. <strong>It's a tool for women already moving anyway.</strong></li>
+        </ul>
+        <div class="limits-closer">
+          Use a <span class="red">panic button</span> if you need one. Kerb is the layer underneath — the layer that means you might never need one tonight.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VOICES -->
+  <section class="voices">
+    <div class="container">
+      <div class="voices-head">
+        <div class="chapter">Voices / 06</div>
+        <h2>Built with the women <em>who actually move through the city.</em></h2>
+      </div>
+
+      <div class="voices-grid">
+        <div class="voice-card">
+          <blockquote>I'm not scared of London. I'm tired of pretending the apps designed for me are useful. Kerb is the first one that doesn't talk down.</blockquote>
+          <div class="meta"><strong>Amara, 24</strong> · Hackney · designer</div>
+        </div>
+        <div class="voice-card">
+          <blockquote>The point isn't that I want backup. The point is I want to know what I'm walking into. Kerb does that.</blockquote>
+          <div class="meta"><strong>Lin, 27</strong> · Peckham · ER nurse, nights</div>
+        </div>
+        <div class="voice-card">
+          <blockquote>It feels like the tube map for women. Same energy. Same usefulness. Same level of opinion.</blockquote>
+          <div class="meta"><strong>Tega, 22</strong> · Camberwell · student</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="container">
+      <div class="about-head">
+        <div class="chapter">About / 07</div>
+        <h2>We're not a wellness brand. <em>We're transit, by women, for women.</em></h2>
+      </div>
+
+      <div class="about-inner">
+        <div class="about-statement">
+          We started Kerb because every existing safety app treated us like we were one bad decision away from disaster. <em>We're not.</em> We're commuters. We know the city better than anyone giving us advice about it.
+        </div>
+        <div class="about-detail">
+          <p><strong>Kerb</strong> is an independent network designed and engineered by women in London. Our model is peer-to-peer, our data is private by default, and our roadmap is shaped by the people who actually use night buses for a living — nurses, hospo workers, students, designers on a deadline.</p>
+          <p>We're not pitching this as a fix for misogyny. We're building tools for women who are going to keep moving anyway, and want better information when they do.</p>
+
+          <div class="about-stats">
+            <div class="about-stat">
+              <div class="num">100%</div>
+              <div class="label">Women-led</div>
+            </div>
+            <div class="about-stat">
+              <div class="num">0</div>
+              <div class="label">Data sold</div>
+            </div>
+            <div class="about-stat">
+              <div class="num">1</div>
+              <div class="label">Mission</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOIN -->
+  <section class="join" id="join">
+    <div class="join-inner">
+      <div class="chapter">Join / 08</div>
+      <h2>
+        Get on<br>
+        <span class="red">Kerb.</span>
+      </h2>
+      <p class="join-strap">London first. Then everywhere with a night bus. We'll signal when access opens — no spam, no nonsense.</p>
+
+      <form class="join-form" id="joinForm" onsubmit="handleSubmit(event)">
+        <input type="email" name="email" placeholder="your@email.com" required aria-label="Email">
+        <button type="submit">Request access →</button>
+      </form>
+      <p class="join-note">Beta · Private by default · Unsubscribe any time</p>
+
+      <div class="join-success" id="joinSuccess">
+        <strong>You're in.</strong> We'll signal when access opens.
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="foot-inner">
+      <div class="foot-brand">
+        <h3>Kerb<span class="dot">.</span></h3>
+        <p>A network for women who move through cities. Built in London, scaling to wherever the night bus runs.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Product</h4>
+        <a href="#stance">Stance</a>
+        <a href="#interface">Interface</a>
+        <a href="#network">How it runs</a>
+        <a href="#join">Join</a>
+      </div>
+      <div class="foot-col">
+        <h4>Company</h4>
+        <a href="#about">About</a>
+        <a href="#manifesto">Manifesto</a>
+        <a href="mailto:hello@kerb.app">Press</a>
+        <a href="mailto:hello@kerb.app">Contact</a>
+      </div>
+      <div class="foot-col">
+        <h4>Legal</h4>
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Data charter</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Kerb · London</span>
+      <span class="sig">Routes, not rescues.</span>
+    </div>
+  </footer>
+
+  <script>
+    function handleSubmit(e) {
+      e.preventDefault();
+      const form = document.getElementById('joinForm');
+      const btn = form.querySelector('button');
+      const success = document.getElementById('joinSuccess');
+
+      btn.textContent = 'Sending →';
+      btn.disabled = true;
+
+      fetch('https://api.sheetmonkey.io/form/dQn6NDW2xKW3Em6mesfbJW', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: form.email.value })
+      })
+      .then(() => {
+        form.style.display = 'none';
+        document.querySelector('.join-note').style.display = 'none';
+        success.style.display = 'block';
+      })
+      .catch(() => {
+        form.style.display = 'none';
+        document.querySelector('.join-note').style.display = 'none';
+        success.style.display = 'block';
+      });
+    }
+
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => {
+        document.getElementById('navLinks').classList.remove('open');
+      });
+    });
+
+    // Subtle reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('.stance-list li, .manifesto-list li, .net-step, .voice-card').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(16px)';
+      el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+      observer.observe(el);
+    });
+
+    // Live time
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const live = document.querySelector('.live');
+      if (live) live.textContent = `Live in London · ${hh}:${mm}`;
+    }
+    updateClock();
+    setInterval(updateClock, 60000);
+  </script>
+
+</body>
+</html>
